@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まかせる道具箱｜面倒を消す無料お役立ちツール集</title>
+<meta name="description" content="請求書の月別集計、消費税計算、在庫の発注点、ファイル名整理、見積り合計。入れるだけで結果が出る、無料の小さな道具集。">
+<style>
+  :root{
+    --bg:#fff8ec; --card:#fff; --ink:#2b2b2b; --muted:#6b7280;
+    --accent:#f97316; --accent2:#0ea5e9; --good:#16a34a; --bad:#dc2626; --line:#f1e3cb;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:34px 18px 10px;text-align:center}
+  header .badge{display:inline-block;background:#ffedd5;color:#c2410c;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px}
+  header h1{margin:14px 0 0;font-size:clamp(28px,7vw,44px);line-height:1.3}
+  header h1 .hl{color:var(--accent)}
+  header p{margin:12px auto 0;color:var(--muted);max-width:600px;line-height:1.8}
+  nav.tools{max-width:920px;margin:22px auto 0;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  nav.tools a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-decoration:none;color:var(--ink);box-shadow:0 6px 24px rgba(249,115,22,.08);transition:transform .15s}
+  nav.tools a:hover{transform:translateY(-3px)}
+  nav.tools .ico{font-size:30px}
+  nav.tools .t{font-weight:800;margin-top:8px;line-height:1.4}
+  nav.tools .d{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6}
+  main{max-width:920px;margin:0 auto;padding:22px 14px 48px;display:grid;gap:18px}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 6px 24px rgba(249,115,22,.08);scroll-margin-top:16px}
+  section.tool h2{margin:0;font-size:22px}
+  section.tool .lead{color:var(--muted);line-height:1.8;margin:8px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
+  textarea{min-height:120px;line-height:1.7}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);border-color:transparent}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{border:0;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer}
+  .primary{background:var(--accent);color:#fff;flex:1;min-width:170px}
+  .primary:active{transform:scale(.98)}
+  .ghost{background:#fff7ed;color:var(--accent);border:1.5px solid #fed7aa}
+  .result{margin-top:18px;background:#fff7ed;border-radius:14px;padding:18px;line-height:1.9}
+  .result:empty{display:none}
+  .result .big{font-size:clamp(24px,6vw,34px);font-weight:800;color:var(--accent);line-height:1.3}
+  .ok{color:var(--good);font-weight:800}.ng{color:var(--bad);font-weight:800}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#fff7ed;border-radius:14px;padding:16px;text-align:center}
+  .stat .num{font-size:clamp(22px,5vw,30px);font-weight:800;color:var(--accent)}
+  .stat .cap{font-size:13px;color:var(--muted);margin-top:4px}
+  .bar-row{display:grid;grid-template-columns:80px 1fr 110px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+  .bar-track{background:#f3f4f6;border-radius:999px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .4s}
+  .bar-amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{padding:10px 6px;border-bottom:1px solid #f3f4f6;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:12px}
+  td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .del{background:#fef2f2;color:var(--bad);padding:6px 12px;font-size:13px}
+  .empty{color:var(--muted);text-align:center;padding:22px 0;line-height:1.8}
+  .note{font-size:13px;color:var(--muted);line-height:1.8}
+  pre.out{background:#111827;color:#e5e7eb;border-radius:14px;padding:16px;overflow:auto;line-height:1.8;font-size:14px;white-space:pre-wrap;word-break:break-all}
+  pre.out:empty{display:none}
+  footer{text-align:center;color:var(--muted);font-size:14px;padding:6px 18px 44px;line-height:2}
+  footer a{color:var(--accent);font-weight:700}
+  @media(max-width:560px){.bar-row{grid-template-columns:68px 1fr 94px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">無料・登録不要・スマホOK</span>
+  <h1>まかせる<span class="hl">道具箱</span></h1>
+  <p>面倒な計算と整理を、入れるだけで終わらせる小さな道具集です。<br>請求書の集計、消費税、在庫、ファイル名、見積り。全部このページでその場で使えます。</p>
+</header>
+
+<nav class="tools">
+  <a href="#shukei"><div class="ico">🧾</div><div class="t">紙の山 集計ポケット</div><div class="d">請求書を入れるだけで月別集計と消費税</div></a>
+  <a href="#tax"><div class="ico">🧮</div><div class="t">消費税サッと計算</div><div class="d">税込⇄税抜をその場で変換</div></a>
+  <a href="#stock"><div class="ico">📦</div><div class="t">在庫 発注点アラート</div><div class="d">あと何日もつか、いつ頼むか</div></a>
+  <a href="#filename"><div class="ico">🗂️</div><div class="t">ファイル名整理</div><div class="d">写真や資料の名前を一括でそろえる</div></a>
+  <a href="#estimate"><div class="ico">📝</div><div class="t">見積り合計計算</div><div class="d">単価×数量＋消費税を一発計算</div></a>
+</nav>
+
+<main>
+
+<!-- 1. 月別集計 -->
+<section class="tool" id="shukei">
+  <h2>🧾 紙の山 集計ポケット</h2>
+  <p class="lead">請求書・納品書の金額をポチポチ入れるだけ。月ごとの合計と消費税がその場で出ます。計算も転記も、もう手でやらなくていい。</p>
+  <div class="grid">
+    <div><label for="s-date">日付</label><input type="date" id="s-date"></div>
+    <div><label for="s-name">相手先・内容</label><input type="text" id="s-name" placeholder="例：文具店／コピー用紙"></div>
+    <div><label for="s-amount">金額（円）</label><input type="number" id="s-amount" inputmode="numeric" min="0" placeholder="例：11000"></div>
+    <div><label for="s-rate">消費税率</label><select id="s-rate"><option value="10">10%</option><option value="8">8%（軽減）</option><option value="0">対象外</option></select></div>
+    <div><label for="s-type">金額の種類</label><select id="s-type"><option value="in">税込</option><option value="out">税抜</option></select></div>
+    <div><label for="s-cat">区分</label><select id="s-cat"><option>仕入</option><option>消耗品</option><option>外注</option><option>交通費</option><option>通信費</option><option>その他</option></select></div>
+  </div>
+  <div class="btns">
+    <button class="primary" id="s-add">＋ 集計に入れる</button>
+    <button class="ghost" id="s-sample">サンプルで試す</button>
+  </div>
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><div class="num" id="s-total">¥0</div><div class="cap">税込 合計</div></div>
+    <div class="stat"><div class="num" id="s-tax">¥0</div><div class="cap">うち消費税</div></div>
+    <div class="stat"><div class="num" id="s-count">0枚</div><div class="cap">入力した枚数</div></div>
+  </div>
+  <div id="s-months" style="margin-top:16px"></div>
+  <div id="s-list"></div>
+  <div class="btns">
+    <button class="ghost" id="s-csv">⬇ CSVで保存（Excelで開けます）</button>
+    <button class="ghost" id="s-clear">全部消す</button>
+  </div>
+  <p class="note">※消費税は1枚ごとに端数を切り捨てて計算します。実際の申告・経理処理は税理士や会計ソフトのルールに合わせてください。データはこの端末のブラウザ内だけに保存され、外部には送られません。</p>
+</section>
+
+<!-- 2. 消費税 -->
+<section class="tool" id="tax">
+  <h2>🧮 消費税サッと計算</h2>
+  <p class="lead">金額を入れるだけで、税込・税抜・消費税額が同時に出ます。請求書の金額チェックに。</p>
+  <div class="grid">
+    <div><label for="t-amount">金額（円）</label><input type="number" id="t-amount" inputmode="numeric" min="0" placeholder="例：11000"></div>
+    <div><label for="t-rate">消費税率</label><select id="t-rate"><option value="10">10%</option><option value="8">8%（軽減）</option></select></div>
+    <div><label for="t-type">入れた金額は</label><select id="t-type"><option value="in">税込</option><option value="out">税抜</option></select></div>
+  </div>
+  <div class="result" id="t-result"></div>
+</section>
+
+<!-- 3. 在庫 -->
+<section class="tool" id="stock">
+  <h2>📦 在庫 発注点アラート</h2>
+  <p class="lead">「気づいたら切れてた」をなくす道具。今の在庫と使い方を入れると、あと何日もつか、いつ頼めばいいかが出ます。</p>
+  <div class="grid">
+    <div><label for="k-now">今の在庫（個）</label><input type="number" id="k-now" inputmode="numeric" min="0" placeholder="例：120"></div>
+    <div><label for="k-use">1日に使う量（個）</label><input type="number" id="k-use" inputmode="decimal" min="0" step="0.1" placeholder="例：10"></div>
+    <div><label for="k-lead">頼んでから届くまで（日）</label><input type="number" id="k-lead" inputmode="numeric" min="0" placeholder="例：3"></div>
+    <div><label for="k-safe">念のための予備（日分）</label><input type="number" id="k-safe" inputmode="numeric" min="0" value="2"></div>
+  </div>
+  <div class="result" id="k-result"></div>
+</section>
+
+<!-- 4. ファイル名整理 -->
+<section class="tool" id="filename">
+  <h2>🗂️ ファイル名整理</h2>
+  <p class="lead">工事写真や資料のファイル名を貼り付けるだけで、「日付_名前_連番」のそろった名前に変換します。探す時間が消えます。</p>
+  <div class="grid">
+    <div><label for="f-date">日付</label><input type="date" id="f-date"></div>
+    <div><label for="f-prefix">名前（現場名・件名など）</label><input type="text" id="f-prefix" placeholder="例：○○邸_外壁"></div>
+  </div>
+  <div style="margin-top:12px">
+    <label for="f-list">今のファイル名（1行に1つ貼り付け）</label>
+    <textarea id="f-list" placeholder="IMG_2041.jpg&#10;IMG_2042.jpg&#10;写真 (1).png"></textarea>
+  </div>
+  <div class="btns">
+    <button class="primary" id="f-run">そろった名前に変換</button>
+    <button class="ghost" id="f-sample">サンプルで試す</button>
+    <button class="ghost" id="f-copy">結果をコピー</button>
+  </div>
+  <pre class="out" id="f-out"></pre>
+  <p class="note">※拡張子はそのまま残し、連番は001から付けます。実際のファイル名の変更は、変換結果を見ながら行ってください。</p>
+</section>
+
+<!-- 5. 見積り -->
+<section class="tool" id="estimate">
+  <h2>📝 見積り合計計算</h2>
+  <p class="lead">単価と数量を入れるだけで、小計・消費税・合計が出ます。値引きも入れられます。</p>
+  <div class="grid">
+    <div><label for="e-price">単価（円・税抜）</label><input type="number" id="e-price" inputmode="numeric" min="0" placeholder="例：5000"></div>
+    <div><label for="e-qty">数量</label><input type="number" id="e-qty" inputmode="numeric" min="0" value="1"></div>
+    <div><label for="e-discount">値引き（円）</label><input type="number" id="e-discount" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="e-rate">消費税率</label><select id="e-rate"><option value="10">10%</option><option value="8">8%（軽減）</option><option value="0">対象外</option></select></div>
+  </div>
+  <div class="result" id="e-result"></div>
+</section>
+
+</main>
+
+<footer>
+  道具で足りない面倒は、まかせてください。<br>
+  Excelの手作業の自動化、紙の書類のExcel化、工事写真の整理など、<br>
+  「入れるだけで終わる」形に作り替えるお手伝いをしています。<br>
+  <span class="note">※このサイトの計算結果は目安です。申告・契約など正式な場面では、専門家や会計ソフトのルールに合わせてください。</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const yen = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+const esc = s => s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function calcTax(amount, rate, type){
+  if(rate===0) return {excl:amount, tax:0, incl:amount};
+  if(type==="in"){ const tax=Math.floor(amount*rate/(100+rate)); return {excl:amount-tax, tax, incl:amount}; }
+  const tax=Math.floor(amount*rate/100); return {excl:amount, tax, incl:amount+tax};
+}
+
+/* 1. 月別集計 */
+const KEY="kami-yama-shukei-v1";
+let items=[]; try{ items=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ items=[]; }
+function sSave(){ localStorage.setItem(KEY, JSON.stringify(items)); }
+function sRender(){
+  const tot=items.reduce((a,it)=>{const c=calcTax(it.amount,it.rate,it.type);a.incl+=c.incl;a.tax+=c.tax;return a;},{incl:0,tax:0});
+  $("s-total").textContent=yen(tot.incl); $("s-tax").textContent=yen(tot.tax); $("s-count").textContent=items.length+"枚";
+  const by={}; items.forEach(it=>{const m=it.date.slice(0,7); by[m]=(by[m]||0)+calcTax(it.amount,it.rate,it.type).incl;});
+  const months=Object.keys(by).sort(), max=Math.max(1,...months.map(m=>by[m]));
+  $("s-months").innerHTML=months.map(m=>
+    `<div class="bar-row"><div>${m.replace("-","年")}月</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(by[m]/max*100)}%"></div></div><div class="bar-amt">${yen(by[m])}</div></div>`).join("");
+  if(!items.length){ $("s-list").innerHTML=`<div class="empty">まだ何も入っていません。1枚入れるか「サンプルで試す」を押してみてください。</div>`; return; }
+  const rows=items.map((it,i)=>{const c=calcTax(it.amount,it.rate,it.type);
+    return `<tr><td>${it.date}</td><td>${esc(it.name||"（無題）")}<br><small style="color:#6b7280">${it.category}・税率${it.rate}%・${it.type==="in"?"税込":"税抜"}</small></td><td class="amt">${yen(c.incl)}<br><small style="color:#6b7280">税 ${yen(c.tax)}</small></td><td class="amt"><button class="del" data-i="${i}">消す</button></td></tr>`;}).reverse().join("");
+  $("s-list").innerHTML=`<table><thead><tr><th>日付</th><th>相手先・内容</th><th class="amt">税込金額</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.querySelectorAll(".del").forEach(b=>b.addEventListener("click",()=>{items.splice(Number(b.dataset.i),1);sSave();sRender();}));
+}
+$("s-date").value=new Date().toISOString().slice(0,10);
+$("s-add").addEventListener("click",()=>{
+  const amount=Number($("s-amount").value);
+  if(!$("s-date").value){alert("日付を入れてください");return;}
+  if(!amount||amount<=0){alert("金額を入れてください");return;}
+  items.push({date:$("s-date").value,name:$("s-name").value.trim(),amount,rate:Number($("s-rate").value),type:$("s-type").value,category:$("s-cat").value});
+  sSave();sRender();$("s-name").value="";$("s-amount").value="";$("s-name").focus();
+});
+$("s-sample").addEventListener("click",()=>{
+  const y=new Date().getFullYear();
+  items=items.concat([
+    {date:`${y}-10-05`,name:"文具店／コピー用紙",amount:3300,rate:10,type:"in",category:"消耗品"},
+    {date:`${y}-10-18`,name:"材料問屋／部品代",amount:55000,rate:10,type:"in",category:"仕入"},
+    {date:`${y}-11-02`,name:"配送業者／送料",amount:8800,rate:10,type:"in",category:"その他"},
+    {date:`${y}-11-20`,name:"外注先／加工費",amount:40000,rate:10,type:"out",category:"外注"},
+    {date:`${y}-12-03`,name:"食品卸／軽減税率の例",amount:10800,rate:8,type:"in",category:"仕入"}
+  ]); sSave();sRender();
+});
+$("s-clear").addEventListener("click",()=>{ if(items.length&&confirm("入れたものを全部消しますか？")){items=[];sSave();sRender();} });
+$("s-csv").addEventListener("click",()=>{
+  if(!items.length){alert("先に1枚入れてください");return;}
+  const head="日付,相手先・内容,区分,税率(%),金額の種類,税抜金額,消費税,税込金額\n";
+  const body=items.map(it=>{const c=calcTax(it.amount,it.rate,it.type);
+    return [it.date,'"'+(it.name||"").replace(/"/g,'""')+'"',it.category,it.rate,it.type==="in"?"税込":"税抜",c.excl,c.tax,c.incl].join(",");}).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF"+head+body],{type:"text/csv;charset=utf-8"}));
+  a.download="集計ポケット.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+sRender();
+
+/* 2. 消費税 */
+function tRender(){
+  const amount=Number($("t-amount").value);
+  if(!amount||amount<=0){ $("t-result").innerHTML=""; return; }
+  const c=calcTax(amount,Number($("t-rate").value),$("t-type").value);
+  $("t-result").innerHTML=`税込 <span class="big">${yen(c.incl)}</span><br>税抜 ${yen(c.excl)}　／　消費税 ${yen(c.tax)}`;
+}
+["t-amount","t-rate","t-type"].forEach(id=>$(id).addEventListener("input",tRender));
+
+/* 3. 在庫 */
+function kRender(){
+  const now=Number($("k-now").value), use=Number($("k-use").value),
+        lead=Number($("k-lead").value), safe=Number($("k-safe").value||0);
+  if(!(now>=0)||!use||use<=0){ $("k-result").innerHTML=""; return; }
+  const days=now/use;
+  const reorder=Math.ceil(use*(lead+safe));
+  const orderIn=Math.floor(days-(lead+safe));
+  let judge, cls;
+  if(now<=reorder){ judge="⚠️ 今すぐ発注してください（発注点を下回っています）"; cls="ng"; }
+  else { judge=`✅ まだ大丈夫。あと約${orderIn}日後に発注すれば間に合います`; cls="ok"; }
+  $("k-result").innerHTML=
+    `<span class="big">あと約${Math.floor(days)}日分</span><br>`+
+    `発注点：残り <b>${reorder.toLocaleString("ja-JP")}個</b> になったら発注（届くまで${lead}日＋予備${safe}日分）<br>`+
+    `<span class="${cls}">${judge}</span>`;
+}
+["k-now","k-use","k-lead","k-safe"].forEach(id=>$(id).addEventListener("input",kRender));
+
+/* 4. ファイル名整理 */
+$("f-date").value=new Date().toISOString().slice(0,10);
+function fRun(){
+  const lines=$("f-list").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ alert("ファイル名を貼り付けてください"); return; }
+  const date=($("f-date").value||"").replace(/-/g,"");
+  const prefix=($("f-prefix").value.trim()||"整理").replace(/[\\/:*?"<>|\s]+/g,"_");
+  const out=lines.map((name,i)=>{
+    const dot=name.lastIndexOf(".");
+    const ext=dot>0?name.slice(dot).toLowerCase():"";
+    const num=String(i+1).padStart(3,"0");
+    return `${name}  →  ${date}_${prefix}_${num}${ext}`;
+  });
+  $("f-out").textContent=out.join("\n");
+}
+$("f-run").addEventListener("click",fRun);
+$("f-sample").addEventListener("click",()=>{
+  $("f-prefix").value="○○邸_外壁";
+  $("f-list").value="IMG_2041.jpg\nIMG_2042.jpg\nIMG_2043.jpg\n写真 (1).png\nDSC_0098.JPG";
+  fRun();
+});
+$("f-copy").addEventListener("click",async()=>{
+  const text=$("f-out").textContent;
+  if(!text){ alert("先に変換してください"); return; }
+  try{ await navigator.clipboard.writeText(text); alert("コピーしました"); }
+  catch(e){ alert("コピーできませんでした。結果を長押しで選択してください"); }
+});
+
+/* 5. 見積り */
+function eRender(){
+  const price=Number($("e-price").value), qty=Number($("e-qty").value||0),
+        disc=Number($("e-discount").value||0), rate=Number($("e-rate").value);
+  if(!price||price<=0||qty<=0){ $("e-result").innerHTML=""; return; }
+  const sub=Math.max(0, price*qty-disc);
+  const tax=Math.floor(sub*rate/100);
+  $("e-result").innerHTML=
+    `合計（税込） <span class="big">${yen(sub+tax)}</span><br>`+
+    `小計 ${yen(price*qty)}${disc?` − 値引き ${yen(disc)}`:""} ＝ 税抜 ${yen(sub)}　／　消費税（${rate}%） ${yen(tax)}`;
+}
+["e-price","e-qty","e-discount","e-rate"].forEach(id=>$(id).addEventListener("input",eRender));
+</script>
+</body>
+</html>
